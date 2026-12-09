@@ -11,4 +11,9 @@ body { font-family: system-ui, sans-serif; margin: 2rem; }
 form { display: flex; flex-direction: column; gap: 0.5rem; max-width: 640px; }
 textarea { font: inherit; padding: 0.5rem; }
 button { align-self: flex-start; padding: 0.4rem 1rem; }
-pre { white-space: pre-wrap; max-width: 640px; }
+
+#chat { display: flex; flex-direction: column; gap: 0.5rem; max-width: 640px; margin-bottom: 1rem; }
+.msg { white-space: pre-wrap; padding: 0.5rem 0.75rem; border-radius: 8px; background: #eee; }
+.msg.user { background: #dbeafe; align-self: flex-end; }
+.msg.error { background: #fee2e2; }
+h1 button { font-size: 0.8rem; margin-left: 1rem; }

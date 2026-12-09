@@ -5,6 +5,13 @@ const ROLE = process.env.SNOWFLAKE_ROLE ?? 'ZANE_JENSEN_AI';
 const MODEL = process.env.CORTEX_MODEL ?? 'claude-sonnet-4-5';
 const HOST = `${ACCOUNT.toLowerCase().replaceAll('_', '-')}.snowflakecomputing.com`;
 
+type Message = { role: 'user' | 'assistant'; content: string };
+const history: Message[] = [];
+
+export function resetChat(): void {
+  history.length = 0;
+}
+
 let connection: snowflake.Connection | null = null;
 let connecting: Promise<snowflake.Connection> | null = null;
 
@@ -40,12 +47,14 @@ export async function promptCortex(prompt: string): Promise<string> {
     },
     body: JSON.stringify({
       model: MODEL,
-      messages: [{ role: 'user', content: prompt }],
+      messages: [...history, { role: 'user', content: prompt }],
       stream: false,
     }),
   });
   const body = await res.text();
   if (!res.ok) throw new Error(`Cortex REST ${res.status}: ${body}`);
   const json = JSON.parse(body);
-  return json.choices?.[0]?.message?.content ?? body;
+  const reply: string = json.choices?.[0]?.message?.content ?? body;
+  history.push({ role: 'user', content: prompt }, { role: 'assistant', content: reply });
+  return reply;
 }

@@ -21,15 +21,40 @@ console.log(
 const form = document.querySelector<HTMLFormElement>('#prompt-form')!;
 const input = document.querySelector<HTMLTextAreaElement>('#prompt-input')!;
 const button = form.querySelector('button')!;
-const output = document.querySelector<HTMLPreElement>('#output')!;
+const chat = document.querySelector<HTMLDivElement>('#chat')!;
+
+function addMessage(role: 'user' | 'assistant' | 'error', text: string): HTMLDivElement {
+  const el = document.createElement('div');
+  el.className = `msg ${role}`;
+  el.textContent = text;
+  chat.append(el);
+  el.scrollIntoView({ block: 'end' });
+  return el;
+}
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = input.value.trim();
   if (!text) return;
+  input.value = '';
   button.disabled = true;
-  output.textContent = 'Thinking… (a browser window may open for SSO login)';
+  addMessage('user', text);
+  const pending = addMessage('assistant', 'Thinking… (a browser window may open for SSO login)');
   const res = await window.coco.prompt(text);
-  output.textContent = res.ok ? res.text : `Error: ${res.text}`;
+  pending.className = `msg ${res.ok ? 'assistant' : 'error'}`;
+  pending.textContent = res.text;
   button.disabled = false;
+  input.focus();
+});
+
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+document.querySelector('#new-chat')!.addEventListener('click', async () => {
+  await window.coco.reset();
+  chat.replaceChildren();
 });
